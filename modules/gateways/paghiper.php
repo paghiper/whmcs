@@ -354,7 +354,7 @@ function paghiper_link($params) {
     $clientPayerName = $clientCustomFields[$payerNameField];
     foreach($clientTaxIds as $clientTaxId) {
 
-        $taxid_value = preg_replace('/\D/', '', $clientTaxId);
+        $taxid_value = paghiper_clean_tax_id($clientTaxId);
 
         if($denyCNPJWithoutPayerName && strlen( $taxid_value ) > 11 && empty($client['companyname']) && empty($payerNameField) && empty($clientPayerName)) {
             
