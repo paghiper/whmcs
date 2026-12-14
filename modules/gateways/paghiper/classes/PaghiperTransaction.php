@@ -440,6 +440,7 @@ class PaghiperTransaction {
         $invoice_id			= $this->invoiceData['id'];
         $client_id 			= $this->invoiceData['userid'];
     
+        $cpf = $cnpj = '';
         if(empty($cpf_cnpj)) {
     
             // Checamos se o campo é composto ou simples
@@ -488,6 +489,7 @@ class PaghiperTransaction {
         }
     
         if(empty($cpf) && empty($cnpj)) {
+            $cpf_cnpj = paghiper_clean_tax_id($cpf_cnpj);
             if(strlen($cpf_cnpj) > 11) {
                 $cnpj = $cpf_cnpj;
             } else {
@@ -578,7 +580,7 @@ class PaghiperTransaction {
                     $paghiper_data["payer_name"] =  $razaosocial_val;
                 }
     
-                $paghiper_data["payer_cpf_cnpj"] = substr(trim(str_replace(array('+','-'), '', filter_var($cnpj, FILTER_SANITIZE_NUMBER_INT))), -14);
+                $paghiper_data["payer_cpf_cnpj"] = paghiper_clean_tax_id($cnpj);
             } else {
                 $paghiper_data["payer_cpf_cnpj"] = substr(trim(str_replace(array('+','-'), '', filter_var($cpf, FILTER_SANITIZE_NUMBER_INT))), -15);
             }

@@ -154,7 +154,7 @@ function paghiper_convert_to_numeric($str) {
 }
 
 function paghiper_clean_tax_id($str) {
-    return preg_replace('/[^0-9a-zA-Z]/', '', $str);
+    return strtoupper(preg_replace('/[^0-9a-zA-Z]/', '', (string) $str));
 }
 
 function paghiper_apply_custom_taxes($amount, $GATEWAY, $params = NULL){    if($params && array_key_exists('amount', $params)) {
@@ -179,7 +179,7 @@ function paghiper_apply_custom_taxes($amount, $GATEWAY, $params = NULL){    if($
 
 function paghiper_is_tax_id_valid($cpf_cnpj) {
 
-    $taxid_value = preg_replace('/\D/', '', $cpf_cnpj);
+    $taxid_value = paghiper_clean_tax_id($cpf_cnpj);
 
     if(strlen( $taxid_value ) > 11) {
         return paghiper_is_valid_cnpj($taxid_value);
@@ -226,10 +226,10 @@ function paghiper_is_valid_cpf( $cpf ) {
  * @return bool
  */
 function paghiper_is_valid_cnpj( $cnpj ) {
-    $cnpj = strtoupper(paghiper_clean_tax_id($cnpj));
+    $cnpj = paghiper_clean_tax_id($cnpj);
     $cnpj = sprintf( '%014s', $cnpj );
 
-    if ( 14 !== strlen( $cnpj ) || preg_match( '/^([0-9a-zA-Z])\1+$/', $cnpj ) ) {
+    if ( !preg_match( '/^[0-9A-Z]{12}[0-9]{2}$/', $cnpj ) || preg_match( '/^([0-9a-zA-Z])\1+$/', $cnpj ) ) {
         return false;
     }
 
@@ -599,6 +599,7 @@ function generate_paghiper_billet($invoice, $params) {
 	$invoice_id			= $invoice['invoiceid'];
 	$client_id 			= $invoice['userid'];
 
+    $cpf = $cnpj = '';
     if(empty($cpf_cnpj)) {
 
         // Checamos se o campo é composto ou simples
@@ -650,6 +651,7 @@ function generate_paghiper_billet($invoice, $params) {
     }
 
     if(empty($cpf) && empty($cnpj)) {
+        $cpf_cnpj = paghiper_clean_tax_id($cpf_cnpj);
         if(strlen($cpf_cnpj) > 11) {
             $cnpj = $cpf_cnpj;
         } else {
@@ -732,7 +734,7 @@ function generate_paghiper_billet($invoice, $params) {
                 $paghiper_data["payer_name"] =  $razaosocial_val;
             }
 
-            $paghiper_data["payer_cpf_cnpj"] = substr(trim(str_replace(array('+','-'), '', filter_var($cnpj, FILTER_SANITIZE_NUMBER_INT))), -14);
+            $paghiper_data["payer_cpf_cnpj"] = paghiper_clean_tax_id($cnpj);
         } else {
             $paghiper_data["payer_cpf_cnpj"] = substr(trim(str_replace(array('+','-'), '', filter_var($cpf, FILTER_SANITIZE_NUMBER_INT))), -15);
         }
