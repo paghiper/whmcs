@@ -94,6 +94,28 @@ function paghiper_to_monetary($int) {
     return number_format ( $int, 2, '.', '' );
 }
 
+/**
+ * Oculta a API key e o token antes de gravar uma requisição no log do gateway.
+ *
+ * @param array|string $data Dados da requisição, em array ou JSON
+ * @return array|string Os mesmos dados, sem as credenciais
+ */
+function paghiper_hide_credentials($data) {
+
+    if(is_string($data)) {
+        $decoded = json_decode($data, true);
+        return (is_array($decoded)) ? json_encode(paghiper_hide_credentials($decoded)) : $data;
+    }
+
+    foreach(array('apiKey', 'token') as $key) {
+        if(isset($data[$key])) {
+            $data[$key] = '***';
+        }
+    }
+
+    return $data;
+}
+
 function paghiper_log_status_to_db($status, $transaction_id) {
 
     $sql = "UPDATE mod_paghiper SET status = '$status' WHERE transaction_id = '$transaction_id';";
@@ -737,11 +759,11 @@ function generate_paghiper_billet($invoice, $params) {
             $paghiper_data["payer_cpf_cnpj"] = substr(trim(str_replace(array('+','-'), '', filter_var($cpf, FILTER_SANITIZE_NUMBER_INT))), -15);
         }
     } elseif(!isset($cpfcnpj) || $cpfcnpj == '') {
-        logTransaction($gateway_settings["name"],array('post' => $_POST, 'json' => $paghiper_data),"Boleto não exibido. Você não definiu os campos de CPF/CNPJ");
+        logTransaction($gateway_settings["name"],array('post' => $_POST, 'json' => paghiper_hide_credentials($paghiper_data)),"Boleto não exibido. Você não definiu os campos de CPF/CNPJ");
     } elseif(!isset($cpf_cnpj) || $cpf_cnpj == '' || (empty($cpf) && empty($cnpj))) {
-        logTransaction($gateway_settings["name"],array('post' => $_POST, 'json' => $paghiper_data),"Boleto não exibido. CPF/CNPJ do cliente não foi informado");
+        logTransaction($gateway_settings["name"],array('post' => $_POST, 'json' => paghiper_hide_credentials($paghiper_data)),"Boleto não exibido. CPF/CNPJ do cliente não foi informado");
     } else {
-        logTransaction($gateway_settings["name"],array('post' => $_POST, 'json' => $paghiper_data),"Boleto não exibido. Erro indefinido");
+        logTransaction($gateway_settings["name"],array('post' => $_POST, 'json' => paghiper_hide_credentials($paghiper_data)),"Boleto não exibido. Erro indefinido");
     }
 
     // Checamos os valores booleanos, 1 por 1
@@ -880,7 +902,7 @@ function generate_paghiper_billet($invoice, $params) {
         
         echo paghiper_print_screen($ico, $title, $message);
 
-        logTransaction($GATEWAY["name"],array('json' => $json, 'post' => $_POST, 'request' => $data_post),"Não foi possível criar a transação.");
+        logTransaction($GATEWAY["name"],array('json' => $json, 'post' => $_POST, 'request' => paghiper_hide_credentials($data_post)),"Não foi possível criar a transação.");
         return false;
     }
  
