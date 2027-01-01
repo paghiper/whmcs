@@ -23,6 +23,10 @@ use Illuminate\Database\Capsule\Manager as Capsule;
  * Attaches the PagHiper PDF (Boleto or PIX) to invoice-related emails.
  */
 add_hook('EmailPreSend', 1, function($vars) {
+    // Em e-mails sem relação com faturas (ex.: recuperação de senha), o WHMCS 9.1
+    // executa este hook sem ter carregado a função getGatewayVariables()
+    require_once ROOTDIR . '/includes/gatewayfunctions.php';
+
     // 1. Auto-Heal Check (Runs before any email is sent to ensure PDF is ready)
     $paghiper_config = getGatewayVariables('paghiper');
     $auto_heal_billet = isset($paghiper_config['auto_pdf_integration']) ? $paghiper_config['auto_pdf_integration'] : '';

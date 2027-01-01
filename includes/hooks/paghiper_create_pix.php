@@ -24,6 +24,10 @@ function paghiper_display_pix_qr_code($vars) {
 		$basedir = (function_exists('dirname') && function_exists('dirname_with_levels')) ? dirname_with_levels(__DIR__, 2) : realpath(__DIR__ . '/../..');
 	}
 
+    // Em e-mails sem relação com faturas (ex.: recuperação de senha), o WHMCS 9.1
+    // executa este hook sem ter carregado a função getGatewayVariables()
+    require_once ROOTDIR . '/includes/gatewayfunctions.php';
+
     $merge_fields = [];
     $email_template = $vars['messagename'];
     $invoice_id = $vars['relid'];
