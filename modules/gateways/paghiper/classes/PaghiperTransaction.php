@@ -583,11 +583,11 @@ class PaghiperTransaction {
                 $paghiper_data["payer_cpf_cnpj"] = substr(trim(str_replace(array('+','-'), '', filter_var($cpf, FILTER_SANITIZE_NUMBER_INT))), -15);
             }
         } elseif(!isset($cpfcnpj) || $cpfcnpj == '') {
-            logTransaction($this->gatewayConf["name"],array('post' => $_POST, 'json' => $paghiper_data),"Boleto não exibido. Você não definiu os campos de CPF/CNPJ");
+            logTransaction($this->gatewayConf["name"],array('post' => $_POST, 'json' => paghiper_hide_credentials($paghiper_data)),"Boleto não exibido. Você não definiu os campos de CPF/CNPJ");
         } elseif(!isset($cpf_cnpj) || $cpf_cnpj == '' || (empty($cpf) && empty($cnpj))) {
-            logTransaction($this->gatewayConf["name"],array('post' => $_POST, 'json' => $paghiper_data),"Boleto não exibido. CPF/CNPJ do cliente não foi informado");
+            logTransaction($this->gatewayConf["name"],array('post' => $_POST, 'json' => paghiper_hide_credentials($paghiper_data)),"Boleto não exibido. CPF/CNPJ do cliente não foi informado");
         } else {
-            logTransaction($this->gatewayConf["name"],array('post' => $_POST, 'json' => $paghiper_data),"Boleto não exibido. Erro indefinido");
+            logTransaction($this->gatewayConf["name"],array('post' => $_POST, 'json' => paghiper_hide_credentials($paghiper_data)),"Boleto não exibido. Erro indefinido");
         }
     
         // Checamos os valores booleanos, 1 por 1
@@ -619,7 +619,7 @@ class PaghiperTransaction {
     
         if((floatval($total) - floatval($discount_value)) < 3) {
 
-            logTransaction($this->gatewayConf["name"],array('json' => $paghiper_data, 'transactionData' => $transactionParams, 'exception' => $e),"O valor com desconto por pagto. antecipado é inferior a R$3,00! Por favor, revise a configuração.");
+            logTransaction($this->gatewayConf["name"],array('json' => paghiper_hide_credentials($paghiper_data), 'transactionData' => $transactionParams, 'exception' => $e),"O valor com desconto por pagto. antecipado é inferior a R$3,00! Por favor, revise a configuração.");
 
             $err_message = [
                 'status'    => 400,
@@ -745,7 +745,7 @@ class PaghiperTransaction {
     
         } else {
 
-            logTransaction($this->gatewayConf["name"],array('json' => $json, 'post' => $_POST, 'request' => $data_post),"Não foi possível criar a transação.");
+            logTransaction($this->gatewayConf["name"],array('json' => $json, 'post' => $_POST, 'request' => paghiper_hide_credentials($data_post)),"Não foi possível criar a transação.");
 
             if($this->outputFormat == 'html') {
     

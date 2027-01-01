@@ -486,7 +486,7 @@ if (!defined("WHMCS")) {
         if($request['result'] == 'reject') {
 
             // Logamos um erro pra controle
-            logTransaction($GATEWAY["name"],array('request' => $paghiper_data, 'post' => $_POST, 'json' => $json), "Notificação Inválida."); 
+            logTransaction($GATEWAY["name"],array('request' => paghiper_hide_credentials($paghiper_data), 'post' => paghiper_hide_credentials($_POST), 'json' => $json), "Notificação Inválida."); 
 
         } elseif($request['result'] == 'success') {
 
@@ -520,7 +520,7 @@ if (!defined("WHMCS")) {
                     $addtransresults = localAPI($addtransaction, $addtransvalues, $whmcs_admin);
 
                     // Salvamos as informações no log de transações do WHMCS
-                    logTransaction($GATEWAY["name"],$_POST,"Aguardando o Pagamento");
+                    logTransaction($GATEWAY["name"],paghiper_hide_credentials($_POST),"Aguardando o Pagamento");
 
                     // Logamos status no banco
                     paghiper_log_status_to_db($status, $transaction_id);
@@ -539,7 +539,7 @@ if (!defined("WHMCS")) {
                     $addtransresults = localAPI($addtransaction, $addtransvalues, $whmcs_admin);
 
                     // Salvamos as informações no log de transações do WHMCS
-                    logTransaction($GATEWAY["name"],$_POST,"Pagamento pré-confirmado");
+                    logTransaction($GATEWAY["name"],paghiper_hide_credentials($_POST),"Pagamento pré-confirmado");
 
                     //TODO: Implementar re-estabelecimento dos serviços ao pré-confirmar pagamento
 
