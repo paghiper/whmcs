@@ -19,6 +19,10 @@ function paghiper_display_digitable_line($vars) {
 	
 	$basedir = dirname(dirname(__DIR__));
 
+    // Em e-mails sem relação com faturas (ex.: recuperação de senha), o WHMCS 9.1
+    // executa este hook sem ter carregado a função getGatewayVariables()
+    require_once ROOTDIR . '/includes/gatewayfunctions.php';
+
     $merge_fields = [];
     $email_template = $vars['messagename'];
     $invoice_id = $vars['relid'];
